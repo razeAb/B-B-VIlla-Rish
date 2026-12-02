@@ -989,7 +989,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible {
 @media(max-width:720px) {
   .villa-mark { height:38px }
   .wordmark-text { font-size:17px; letter-spacing:2px }
-  .listing-heading { padding-top:24px }
+  .page-shell { display:flex; flex-direction:column }
+  .page-shell>* { min-width:0 }
+  .photo-hero { order:-1; margin-top:16px }
+  .listing-heading { padding-top:22px }
   .photo-grid { display:flex; height:300px; margin:0 -20px; padding:0 20px; gap:8px; direction:rtl; overflow-x:auto; scroll-snap-type:x mandatory; scroll-padding:0 20px; border-radius:0; scrollbar-width:none }
   .photo-grid::-webkit-scrollbar { display:none }
   .photo-tile { flex:0 0 86%; scroll-snap-align:start; border-radius:12px }
@@ -1043,3 +1046,14 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible {
   .spa-button { flex:1; justify-content:center }
 }
 @media(prefers-reduced-motion:reduce) { .spa-tile img { transition:none } }
+
+/* ---- Gold & navy highlights ---- */
+.property-facts { flex-wrap:wrap; gap:10px }
+.property-facts span { background:#f6eedc; border:1px solid #e3cf9f; color:#5c4620; padding:8px 14px; border-radius:999px; font-weight:500 }
+.property-facts svg { color:#b08a3e }
+.host-note { background:#1e3a5f; border:0; border-radius:12px; padding:20px 22px; box-shadow:0 10px 24px #1e3a5f26 }
+.host-monogram { background:#c9a45c; color:#1e3a5f; border:2px solid #e8cf94; font-weight:700; flex:none }
+.host-note strong { color:#e8cf94; font-size:16px }
+.host-note span { color:#d5dde8 }
+.primary-button,.mobile-book a { background:#1e3a5f }
+.primary-button:hover,.mobile-book a:hover { background:#152b47 }

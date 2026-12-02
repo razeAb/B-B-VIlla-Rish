@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
-import { FiArrowUpLeft, FiMapPin, FiGrid, FiShare2, FiUsers, FiHome, FiWifi, FiSun, FiCoffee, FiZap, FiCheck, FiPhone, FiChevronLeft, FiChevronRight, FiX } from "react-icons/fi";
+import { FiArrowUpLeft, FiMapPin, FiGrid, FiShare2, FiUsers, FiHome, FiWifi, FiSun, FiCoffee, FiZap, FiCheck, FiPhone, FiChevronLeft, FiChevronRight, FiX, FiHeart, FiShoppingBag } from "react-icons/fi";
 import { TbPool, TbBath, TbBed, TbMassage } from "react-icons/tb";
 import ImageManager from "./ImageManager";
 import PhotoBrowser from "./PhotoBrowser";
@@ -10,7 +10,7 @@ import SpaSection from "./SpaSection";
 import baseSlides from "./slidesData";
 import { buildCarouselSlides, IMAGES_UPDATED_EVENT, readAddedImages, readDeletedImages } from "./imageStorage";
 import "./App.css";
-const amenities = [[TbPool, "בריכה פרטית מחוממת"], [TbBath, "ג׳קוזי וחמאם טורקי"], [TbBed, "4 חדרי שינה זוגיים"], [FiCoffee, "מטבח מאובזר"], [FiWifi, "Wi-Fi חופשי"], [FiZap, "טעינה לרכב חשמלי"], [FiSun, "גינה ופינת מנגל"], [FiHome, "ממ״ד צמוד"]];
+const amenities = [[TbPool, "בריכה פרטית מחוממת"], [TbBath, "ג׳קוזי וחמאם טורקי"], [TbBed, "4 חדרי שינה זוגיים"], [FiCoffee, "מטבח מאובזר"], [FiWifi, "Wi-Fi חופשי"], [FiZap, "טעינה לרכב חשמלי"], [FiSun, "גינה ופינת מנגל"], [FiHome, "ממ״ד צמוד"], [FiHeart, "מיועד למשפחות בלבד"], [FiShoppingBag, "קרוב למסעדות, סופרים וקייטרינג"]];
 const featured = ["/images/DSC_6815.jpg", "/images/img43.jpg", "/images/img72.jpg", "/images/DSC_6821.jpg", "/images/img1.jpg"];
 function Home() {
   const [slides, setSlides] = useState(baseSlides);
