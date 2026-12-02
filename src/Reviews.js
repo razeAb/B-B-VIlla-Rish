@@ -1,5 +1,6 @@
 import React from "react";
-import { FiArrowUpLeft, FiStar } from "react-icons/fi";
+import { FiStar } from "react-icons/fi";
+import { Arrow, useLang } from "./i18n";
 
 // Paste real guest quotes here, e.g. { quote: "...", name: "מיכל", source: "Booking.com" }.
 // While the list is empty the section shows only the links to the review sites.
@@ -11,13 +12,14 @@ const sources = [
 ];
 
 export default function Reviews() {
+  const { t } = useLang();
   return (
     <section id="reviews" className="reviews-section" aria-labelledby="reviews-title">
-      <div className="section-kicker">מה מספרים האורחים</div>
+      <div className="section-kicker">{t("reviewsKicker")}</div>
       <div className="section-heading">
-        <h2 id="reviews-title">חוזרים הביתה עם זיכרונות.</h2>
+        <h2 id="reviews-title">{t("reviewsTitle")}</h2>
         <span className="reviews-links">
-          {sources.map(([label, href]) => <a key={label} href={href} target="_blank" rel="noreferrer"><FiStar /> הביקורות ב-{label} <FiArrowUpLeft /></a>)}
+          {sources.map(([label, href]) => <a key={label} href={href} target="_blank" rel="noreferrer"><FiStar /> {t("reviewsOn", label)} <Arrow /></a>)}
         </span>
       </div>
       {reviews.length > 0 && (

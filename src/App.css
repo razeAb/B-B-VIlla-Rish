@@ -1057,3 +1057,33 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible {
 .host-note span { color:#d5dde8 }
 .primary-button,.mobile-book a { background:#1e3a5f }
 .primary-button:hover,.mobile-book a:hover { background:#152b47 }
+
+/* ---- Languages ---- */
+.visually-hidden { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap }
+.lang-switch { position:relative; display:flex; align-items:center; gap:6px; color:#1e3a5f; border:1px solid #e3cf9f; background:#fbf6ea; border-radius:999px; padding:6px 12px; font-size:14px; cursor:pointer }
+.lang-switch svg { width:16px; height:16px; color:#b08a3e; flex:none }
+.lang-switch select { appearance:none; -webkit-appearance:none; border:0; background:transparent; font:inherit; font-weight:500; color:inherit; cursor:pointer; padding:0 2px }
+.lang-switch select:focus-visible { outline:none }
+.lang-switch:focus-within { outline:3px solid #1e3a5f; outline-offset:2px }
+.nav-inner nav { margin-inline-start:auto; margin-inline-end:28px }
+
+/* Left-to-right languages (English, Russian) */
+.villa-site[dir=ltr] .photo-tag,.villa-site[dir=ltr] .all-photos,.villa-site[dir=ltr] .wordmark-text small { direction:ltr }
+.villa-site[dir=ltr] .wordmark-text small { letter-spacing:.5px }
+.villa-site[dir=ltr] .share-panel { margin-right:0; margin-left:0 }
+.villa-site[dir=ltr] .nearby-category-icon { right:auto; left:14px }
+.villa-site[dir=ltr] .experience-image>span { right:auto; left:12px }
+
+/* Fonts for Arabic and Russian (Heebo / Frank Ruhl have no Arabic or Cyrillic) */
+:lang(ar) .villa-site { font-family:"Noto Sans Arabic",Heebo,Tahoma,sans-serif }
+:lang(ar) .villa-site h1,:lang(ar) .villa-site h2,:lang(ar) .villa-site h3 { font-family:"Noto Naskh Arabic","Frank Ruhl Libre",serif }
+:lang(ru) .villa-site { font-family:Rubik,Heebo,Arial,sans-serif }
+:lang(ru) .villa-site h1,:lang(ru) .villa-site h2,:lang(ru) .villa-site h3 { font-family:"PT Serif",Georgia,serif }
+
+@media(max-width:720px) {
+  .villa-site[dir=ltr] .photo-grid { direction:ltr }
+  .villa-site[dir=ltr] .photo-tag { right:auto; left:12px }
+  .villa-site[dir=ltr] .all-photos { left:auto; right:12px }
+  .lang-switch { padding:5px 10px; font-size:13px }
+  .villa-site:not(:lang(he)) h1 { font-size:30px }
+}

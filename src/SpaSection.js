@@ -1,23 +1,26 @@
 import React from "react";
-import { FiArrowUpLeft, FiInstagram } from "react-icons/fi";
+import { FiInstagram } from "react-icons/fi";
+import { Arrow, useLang } from "./i18n";
 
 const SPA_URL = "https://sparish.netlify.app/";
-const photos = [["/images/spa/spa1.jpg", "החמאם הטורקי של ספא ריש, עם קשתות אריחים כחולים"], ["/images/spa/spa2.jpg", "טקס מים בחמאם"], ["/images/spa/spa3.jpg", "ג׳קוזי וסאונה יבשה"], ["/images/spa/spa4.jpg", "עיסוי בחדר הטיפולים"], ["/images/spa/spa5.jpg", "פינת מנוחה עם כיבוד, בחלוקי ספא"]];
+const photos = ["/images/spa/spa1.jpg", "/images/spa/spa2.jpg", "/images/spa/spa3.jpg", "/images/spa/spa4.jpg", "/images/spa/spa5.jpg"];
 
 export default function SpaSection() {
+  const { t } = useLang();
+  const alts = t("spaAlts");
   return <section id="spa" className="spa-section" aria-labelledby="spa-title">
     <div className="spa-intro">
       <div>
-        <div className="section-kicker">ספא ריש · צמוד לווילה</div>
-        <h2 id="spa-title">חמאם טורקי, רק בשבילכם.</h2>
+        <div className="section-kicker">{t("spaKicker")}</div>
+        <h2 id="spa-title">{t("spaTitle")}</h2>
       </div>
-      <p>אבן חמה, אדים ואריחים כחולים. מתחם ספא פרטי עם חמאם, סאונה, ג׳קוזי ועיסויים, ממש כמה צעדים מהחדר שלכם.</p>
+      <p>{t("spaText")}</p>
     </div>
-    <div className="spa-mosaic">{photos.map(([src, alt], i) => <figure className={`spa-tile spa-tile-${i}`} key={src}><img src={src} alt={alt} loading="lazy" /></figure>)}</div>
+    <div className="spa-mosaic">{photos.map((src, i) => <figure className={`spa-tile spa-tile-${i}`} key={src}><img src={src} alt={alts[i]} loading="lazy" /></figure>)}</div>
     <div className="spa-cta">
-      <div className="spa-perk"><strong>10%</strong><span>הנחה לאורחי הווילה<small>תוספת סוף שבוע וחג ₪50 · מגיל 18</small></span></div>
+      <div className="spa-perk"><strong>10%</strong><span>{t("spaPerk")}<small>{t("spaPerkNote")}</small></span></div>
       <div className="spa-cta-links">
-        <a className="spa-button" href={SPA_URL} target="_blank" rel="noreferrer">להזמנת ספא <FiArrowUpLeft /></a>
+        <a className="spa-button" href={SPA_URL} target="_blank" rel="noreferrer">{t("spaButton")} <Arrow /></a>
         <a className="spa-secondary" href="https://www.instagram.com/sparish__" target="_blank" rel="noreferrer"><FiInstagram /> <bdi dir="ltr">@sparish__</bdi></a>
       </div>
     </div>

@@ -41,3 +41,15 @@ test('sharing confirms a successful clipboard copy', async () => {
   await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('הקישור הועתק'));
   expect(writeText).toHaveBeenCalledWith('http://localhost/');
 });
+
+test('switching language translates the page and sets its direction', () => {
+  render(<App />);
+  fireEvent.change(screen.getByLabelText('שפה'), { target: { value: 'en' } });
+  expect(screen.getByRole('button', { name: "Let's plan a holiday" })).toBeInTheDocument();
+  expect(document.documentElement).toHaveAttribute('dir', 'ltr');
+  expect(document.documentElement).toHaveAttribute('lang', 'en');
+  fireEvent.change(screen.getByLabelText('Language'), { target: { value: 'ar' } });
+  expect(screen.getByRole('button', { name: 'لنخطّط لعطلة' })).toBeInTheDocument();
+  expect(document.documentElement).toHaveAttribute('dir', 'rtl');
+  window.localStorage.clear();
+});
