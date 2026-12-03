@@ -15,7 +15,7 @@ const amenityIcons = [TbPool, TbBath, TbBed, FiCoffee, FiWifi, FiZap, FiSun, FiH
 const factIcons = [FiUsers, TbBed, TbPool];
 const navTargets = ["#about", "#amenities", "#experience", "#spa", "#nearby"];
 const experienceMedia = [["/images/DSC_6810.jpg", TbPool], ["/images/DSC_6823.jpg", TbMassage], ["/images/img42.jpg", FiSun]];
-const featured = ["/images/DSC_6815.jpg", "/images/img43.jpg", "/images/img72.jpg", "/images/DSC_6821.jpg", "/images/img1.jpg"];
+const featured = ["/images/DSC_6844 (1).jpg", "/images/img49.jpg", "/images/img72.jpg", "/images/DSC_6821.jpg", "/images/img1.jpg"];
 function LanguageSwitch() {
   const { lang, setLang, t } = useLang();
   return <label className="lang-switch"><FiGlobe aria-hidden="true" /><span className="visually-hidden">{t("language")}</span>
