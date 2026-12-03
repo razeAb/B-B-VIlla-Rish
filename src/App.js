@@ -11,6 +11,8 @@ import baseSlides from "./slidesData";
 import { buildCarouselSlides, IMAGES_UPDATED_EVENT, readAddedImages, readDeletedImages } from "./imageStorage";
 import { Arrow, LANGS, LangProvider, useLang } from "./i18n";
 import "./App.css";
+const AdminApp = React.lazy(() => import("./admin/AdminApp"));
+const postJson = (path, body) => fetch(`/api/${path}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), keepalive: true });
 const amenityIcons = [TbPool, TbBath, TbBed, FiCoffee, FiWifi, FiZap, FiSun, FiHome, FiHeart, FiShoppingBag];
 const factIcons = [FiUsers, TbBed, TbPool];
 const navTargets = ["#about", "#amenities", "#experience", "#spa", "#nearby"];
@@ -31,6 +33,16 @@ function Home() {
   const [arrival, setArrival] = useState("");
   const [departure, setDeparture] = useState("");
   const [guests, setGuests] = useState("2");
+  const [guestName, setGuestName] = useState("");
+  const [guestPhone, setGuestPhone] = useState("");
+  const [taken, setTaken] = useState(false);
+  useEffect(() => {
+    setTaken(false);
+    if (!arrival || !departure || departure <= arrival) return;
+    let live = true;
+    fetch(`/api/available?in=${arrival}&out=${departure}`).then(r => (r.ok ? r.json() : null)).then(r => live && setTaken(r?.available === false)).catch(() => {});
+    return () => { live = false; };
+  }, [arrival, departure]);
   const dialog = useRef(null);
   const today = new Date().toLocaleDateString("en-CA");
   useEffect(() => {
@@ -104,8 +116,15 @@ function Home() {
             if (departure <= arrival) {
               e.preventDefault();
               setNotice(t("dateError"));
+              return;
             }
+            if (taken) {
+              e.preventDefault();
+              return;
+            }
+            postJson("request", { name: guestName.trim(), phone: guestPhone.trim(), check_in: arrival, check_out: departure, guests: Number(guests) }).catch(() => {});
           }}>
+          <div className="contact-fields"><label>{t("yourName")}<input required autoComplete="name" value={guestName} onChange={e => setGuestName(e.target.value)} /></label><label>{t("yourPhone")}<input required type="tel" dir="ltr" autoComplete="tel" value={guestPhone} onChange={e => setGuestPhone(e.target.value)} /></label></div>
           <div className="date-fields"><label>{t("arrival")}<input aria-label={t("arrival")} type="date" min={today} required value={arrival} onChange={e => {
                   setArrival(e.target.value);
                   if (departure <= e.target.value) setDeparture("");
@@ -113,8 +132,9 @@ function Home() {
           <label className="guest-field">{t("guests")}<select value={guests} onChange={e => setGuests(e.target.value)} aria-label={t("guestsLabel")}>{Array.from({
                   length: 18
                 }, (_, i) => <option value={i + 1} key={i}>{t("guestCount", i + 1)}</option>)}</select></label>
-          <input type="hidden" name="text" value={t("bookingMessage", arrival, departure, guests)} />
-          <button className="primary-button" type="submit">{t("bookingButton")} <Arrow /></button>
+          <input type="hidden" name="text" value={t("bookingMessage", arrival, departure, guests) + (guestName.trim() ? ` (${guestName.trim()})` : "")} />
+          {taken && <p className="dates-taken" role="alert">{t("datesTaken")}</p>}
+          <button className="primary-button" type="submit" disabled={taken}>{t("bookingButton")} <Arrow /></button>
         </form><span className="booking-help">{t("bookingHelp")}</span><div className="booking-divider" /><a className="phone-link" href="tel:+972506290202"><FiPhone /> <bdi>050-629-0202</bdi><span>{t("letsTalk")}</span></a><div className="booking-bottom"><FiCheck /> {t("bookingBottom")}</div></aside>
       </div>
       <section id="experience" className="experience-section"><div className="section-kicker">{t("expKicker")}</div><div className="section-heading"><h2>{t("expTitle")}</h2><span>{t("expSub")}</span></div><div className="experience-grid">{experienceMedia.map(([src, Icon], i) => <article className="experience-card" key={src}><div className="experience-image"><img src={src} alt={expCards[i][0]} loading="lazy" /><span><Icon /></span></div><h3>{expCards[i][0]}</h3><p>{expCards[i][1]}</p></article>)}</div></section>
@@ -134,6 +154,6 @@ function Home() {
   </div>;
 }
 function App() {
-  return <Router><Routes><Route path="/" element={<LangProvider><Home /></LangProvider>} /><Route path="/manage-images" element={<ImageManager />} /><Route path="/photo-browser" element={<PhotoBrowser />} /></Routes></Router>;
+  return <Router><Routes><Route path="/" element={<LangProvider><Home /></LangProvider>} /><Route path="/manage-images" element={<ImageManager />} /><Route path="/photo-browser" element={<PhotoBrowser />} /><Route path="/admin" element={<React.Suspense fallback={null}><AdminApp /></React.Suspense>} /></Routes></Router>;
 }
 export default App;

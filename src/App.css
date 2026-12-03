@@ -1093,3 +1093,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible {
 .gallery-dialog img,.photo-grid img { -webkit-user-drag:none }
 .photo-grid img { pointer-events:none }
 .gallery-dialog button,.photo-tile { -webkit-tap-highlight-color:transparent; touch-action:manipulation }
+
+/* ---- Booking request: guest contact ---- */
+.contact-fields { display:grid; grid-template-columns:1fr 1fr; border:1px solid #dcded6; border-bottom:0; border-radius:6px 6px 0 0 }
+.contact-fields label { padding:12px 10px; min-width:0; font-size:13px }
+.contact-fields label+label { border-inline-start:1px solid #dcded6 }
+.contact-fields input { display:block; width:100%; min-width:0; border:0; background:white; color:#62675e; font-size:14px; margin-top:8px }
+.contact-fields + .date-fields { border-radius:0 }
+.dates-taken { color:#b3412b; font-size:13px; margin:10px 0 0 }
+.primary-button:disabled { opacity:.5; cursor:not-allowed }
