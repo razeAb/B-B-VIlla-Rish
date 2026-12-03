@@ -1087,3 +1087,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible {
   .lang-switch { padding:5px 10px; font-size:13px }
   .villa-site:not(:lang(he)) h1 { font-size:30px }
 }
+
+/* Gallery: fast clicks on next/prev must not select (blue-highlight) the photo */
+.gallery-dialog,.photo-grid { -webkit-user-select:none; user-select:none; -webkit-tap-highlight-color:transparent }
+.gallery-dialog img,.photo-grid img { -webkit-user-drag:none }
+.photo-grid img { pointer-events:none }
+.gallery-dialog button,.photo-tile { -webkit-tap-highlight-color:transparent; touch-action:manipulation }
