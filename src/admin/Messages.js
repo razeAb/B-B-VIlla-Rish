@@ -2,12 +2,16 @@ import React, { useState } from "react";
 import { FiMessageCircle, FiCheck, FiRotateCcw } from "react-icons/fi";
 import { api, db, waLink, fmtFull, nights, money, paidFor, guestName, today, addDays, PROPERTIES } from "./lib";
 
+// The villa's location, as on the website's map (Yarka).
+const WAZE = "https://waze.com/ul?ll=32.960784,35.218707&navigate=yes";
+const GMAPS = "https://www.google.com/maps/dir/?api=1&destination=32.960784,35.218707";
+
 // WhatsApp message templates. The owner edits the texts in the "הודעות וואטסאפ" screen; these are the starting texts.
 export const TEMPLATES = [
   { kind: "confirm", label: "אישור הזמנה", for: ["villa"], text: "שלום {שם}, תודה שבחרתם בווילה ריש! 🌿\nההזמנה שלכם אושרה:\nהגעה: {הגעה} החל מ-15:00\nעזיבה: {עזיבה} עד 11:00\n{לילות} לילות\nסה״כ: {מחיר}\nנשמח לארח אתכם!" },
-  { kind: "arrival", label: "הוראות הגעה", for: ["villa"], text: "שלום {שם}, מחכים לכם ב-{הגעה}! 😊\nכניסה החל מ-15:00.\nכתובת וניווט: [להשלים]\nקבלת מפתח / קוד כניסה: [להשלים]\nחניה: [להשלים]\nלכל שאלה אנחנו כאן: 050-629-0202" },
+  { kind: "arrival", label: "הוראות הגעה", for: ["villa"], text: `שלום {שם}, מחכים לכם ב-{הגעה}! 😊\nכניסה החל מ-15:00.\nכתובת: וילה ריש, ירכא\nניווט בוויז: ${WAZE}\nניווט בגוגל מפות: ${GMAPS}\nחניה: בתוך המתחם של הווילה\nקבלת מפתח / קוד כניסה: [להשלים]\nלכל שאלה אנחנו כאן: 050-629-0202` },
   { kind: "spa_confirm", label: "אישור תור לספא", for: ["spa"], text: "שלום {שם}, התור שלכם בספא ריש נקבע! 🌿\n{טיפול}\n{הגעה} בשעה {שעה}\nסה״כ: {מחיר}\nלשינויים: 050-629-0202" },
-  { kind: "spa_reminder", label: "תזכורת לתור", for: ["spa"], text: "שלום {שם}, מזכירים שמחר ({הגעה}) בשעה {שעה} מחכה לכם {טיפול} בספא ריש. נתראה! 🌿\nכתובת וניווט: [להשלים]" },
+  { kind: "spa_reminder", label: "תזכורת לתור", for: ["spa"], text: `שלום {שם}, מזכירים שמחר ({הגעה}) בשעה {שעה} מחכה לכם {טיפול} בספא ריש. נתראה! 🌿\nכתובת: וילה ריש, ירכא · חניה במקום\nניווט בוויז: ${WAZE}` },
   { kind: "payment", label: "תזכורת תשלום", for: ["villa", "spa"], text: "שלום {שם}, תזכורת קטנה לקראת {הגעה}: נשארה יתרה של {יתרה}.\nאפשר לשלם בביט או בהעברה בנקאית. תודה רבה!" },
   { kind: "review", label: "בקשת ביקורת", for: ["villa", "spa"], text: "שלום {שם}, תודה שבחרתם בנו! 🙏\nנשמח מאוד אם תקדישו דקה לכתוב לנו ביקורת: [להשלים: קישור לביקורת בגוגל]\nמקווים לראותכם שוב!" },
 ];
