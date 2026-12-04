@@ -12,6 +12,7 @@
 .adm h2 { font-size:21px } .adm h3 { font-size:17px }
 .adm p { margin:0 0 10px }
 .adm-muted { color:var(--a-muted) }
+.adm-clamp { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; white-space:pre-line }
 .adm-center { text-align:center; padding:40px 0 }
 .adm-error { color:var(--a-red); font-weight:500 }
 .adm-ltr { direction:ltr; unicode-bidi:isolate }

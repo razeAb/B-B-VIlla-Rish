@@ -9,6 +9,7 @@ const reviews = [];
 const sources = [
   ["Booking.com", "https://www.booking.com/hotel/il/villa-rish.he.html#tab-reviews"],
   ["Weekend", "https://my.weekend.co.il/villa_rish/"],
+  ["Airbnb", "https://www.airbnb.com/rooms/957656057730689955/reviews"],
 ];
 
 export default function Reviews() {

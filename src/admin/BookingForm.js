@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { FiX, FiTrash2, FiPhone, FiMessageCircle } from "react-icons/fi";
-import { BookingMessages } from "./Messages";
+import { BookingMessages, villaRules, villaRulesReady } from "./Messages";
 import { db, PROPERTIES, SOURCES, STATUSES, METHODS, today, addDays, nights, money, overlaps, waLink, fmtFull, bookingCol, errorText, timePlus, VILLA_SLUG } from "./lib";
 
 export default function BookingForm({ booking, data, reload, notify, onClose }) {
@@ -8,6 +8,9 @@ export default function BookingForm({ booking, data, reload, notify, onClose }) 
   const fromSpaSite = booking.origin === "spa";
   const spaServices = (data.services || []).filter(s => s.slug !== VILLA_SLUG && (s.active || s.id === booking.service_id));
   const existingCustomer = data.customers.find(c => c.id === booking.customer_id);
+  // New villa bookings start with the villa rules in the notes (editable per booking).
+  const rules = villaRulesReady(data) ? villaRules(data).trim() : "";
+  const startsAsVilla = (booking.property || "villa") === "villa";
   const [f, setF] = useState({
     property: booking.property || "villa",
     customer_id: booking.customer_id || null,
@@ -22,7 +25,7 @@ export default function BookingForm({ booking, data, reload, notify, onClose }) 
     price: booking.price ?? "",
     source: booking.source || "direct",
     status: booking.status || "confirmed",
-    notes: booking.notes || "",
+    notes: booking.notes || (isNew && startsAsVilla ? rules : ""),
     service_id: booking.service_id || spaServices[0]?.id || "",
   });
   const [busy, setBusy] = useState(false);
@@ -34,13 +37,16 @@ export default function BookingForm({ booking, data, reload, notify, onClose }) 
   }, []);
 
   const set = (k, v) => setF(p => ({ ...p, [k]: v }));
+  // The rules belong to villa bookings: add them when switching to the villa, drop them (if untouched) when switching to the spa.
+  const switchProperty = k => setF(p => ({ ...p, property: k, notes: k === "villa" ? (p.notes.trim() ? p.notes : rules) : p.notes === rules ? "" : p.notes }));
   const isSpa = f.property === "spa";
   // Spa bookings (and villa stays sold on the spa website) are kept in the spa site's database.
   const inSpaDb = fromSpaSite || (isNew && isSpa);
   const service = (data.services || []).find(s => s.id === f.service_id);
   const isVillaStay = fromSpaSite && !isSpa;
   const paidOnline = !!booking.paid_online;
-  const endTime = inSpaDb && isSpa ? timePlus(f.start_time, service?.duration) : f.end_time;
+  // Packages block the spa for one 3-hour window (service.block), even when they also include the suite.
+  const endTime = inSpaDb && isSpa ? timePlus(f.start_time, service?.block ?? service?.duration) : f.end_time;
   const checkOut = isSpa ? f.check_in : f.check_out;
 
   const q = f.guest_name.trim().toLowerCase();
@@ -116,7 +122,7 @@ export default function BookingForm({ booking, data, reload, notify, onClose }) 
     <form onSubmit={save}>
       <div className="adm-dialog-head"><h2>{isNew ? "הזמנה חדשה" : "עריכת הזמנה"}</h2><button type="button" className="adm-icon" onClick={onClose} aria-label="סגירה"><FiX /></button></div>
 
-      {isNew ? <div className="adm-seg">{Object.entries(PROPERTIES).map(([k, v]) => <button type="button" key={k} className={f.property === k ? "on" : ""} onClick={() => set("property", k)}>{v}</button>)}</div>
+      {isNew ? <div className="adm-seg">{Object.entries(PROPERTIES).map(([k, v]) => <button type="button" key={k} className={f.property === k ? "on" : ""} onClick={() => switchProperty(k)}>{v}</button>)}</div>
         : <p className="adm-chip-line"><span className="adm-chip">{booking.service_title || PROPERTIES[f.property]}</span>{fromSpaSite && <span className="adm-muted">{paidOnline ? "הוזמן ושולם באתר הספא" : "מסונכרן עם אתר הספא"}</span>}</p>}
 
       <fieldset className="adm-group"><legend>אורח</legend>
@@ -137,7 +143,7 @@ export default function BookingForm({ booking, data, reload, notify, onClose }) 
             <label className="adm-field">תאריך<input type="date" required value={f.check_in} onChange={e => set("check_in", e.target.value)} /></label>
             <label className="adm-field">שעת התחלה<input type="time" required value={f.start_time} onChange={e => set("start_time", e.target.value)} /></label>
           </div>
-          {f.start_time && service && <p className="adm-muted">מסתיים ב-{endTime}{service.duration >= 1440 ? " (למחרת)" : ""} · השעה נחסמת גם באתר הספא</p>}
+          {f.start_time && service && <p className="adm-muted">מסתיים ב-{endTime}{(service.block ?? service.duration) >= 1440 ? " (למחרת)" : ""} · השעה נחסמת גם באתר הספא{service.block && service.block < service.duration ? " · הסוויטה לא נחסמת אוטומטית" : ""}</p>}
         </> : isSpa ? <>
           <label className="adm-field">תאריך<input type="date" required value={f.check_in} onChange={e => set("check_in", e.target.value)} /></label>
           <div className="adm-two">
@@ -164,7 +170,8 @@ export default function BookingForm({ booking, data, reload, notify, onClose }) 
           {paidOnline ? <label className="adm-field">מקור<input readOnly value={SOURCES.spa_site} /></label> : <label className="adm-field">מקור<select value={f.source} onChange={e => set("source", e.target.value)}>{Object.entries(SOURCES).filter(([k]) => k !== "spa_site").map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>}
           <label className="adm-field">סטטוס<select value={f.status} onChange={e => set("status", e.target.value)}>{Object.entries(STATUSES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
         </div>
-        <label className="adm-field">הערות<textarea rows="2" value={f.notes} onChange={e => set("notes", e.target.value)} /></label>
+        <label className="adm-field">הערות<textarea rows={f.notes.split("\n").length > 2 ? 6 : 2} value={f.notes} onChange={e => set("notes", e.target.value)} /></label>
+        {isNew && f.property === "villa" && !rules && <p className="adm-muted">כדי שתקנון הווילה ייכנס כאן אוטומטית, השלימי אותו במסך "הודעות וואטסאפ".</p>}
       </fieldset>
 
       {paidOnline && <p className="adm-muted">שולם באשראי באתר הספא. לביטול עם החזר כספי, בטלי מניהול הספא באתר הספא.</p>}

@@ -43,7 +43,7 @@ const clean = (col, input) => {
     else if (type === "date") {
       if (!DATE_RE.test(v)) throw new Error(`bad date: ${k}`);
       out[k] = v;
-    } else out[k] = String(v).slice(0, 2000);
+    } else out[k] = String(v).slice(0, k === "notes" ? 4000 : 2000); // notes can hold the villa rules (up to 3000) plus extra text
   }
   if (col === "bookings") {
     if (out.property && !["villa", "spa"].includes(out.property)) throw new Error("bad property");
@@ -84,7 +84,10 @@ const SPA_STATUS_IN = { pending: "pending", confirmed: "confirmed", done: "confi
 const SPA_STATUS_OUT = { pending: "pending", confirmed: "confirmed", cancelled: "canceled" };
 const paidOnline = b => ["captured", "authorized"].includes(b.paymentStatus);
 
-const spaServices = async sd => (await sd.collection("services").find({}, { projection: { slug: 1, title: 1, "translations.he.title": 1, category: 1, durationMin: 1, priceAmount: 1, isActive: 1, sortOrder: 1 } }).sort({ sortOrder: 1 }).toArray()).map(s => ({ id: String(s._id), slug: s.slug, title: s.translations?.he?.title || s.title, category: s.category, duration: s.durationMin, price: s.priceAmount, active: s.isActive !== false }));
+// How long a booking occupies the spa. Mirrors spaBlockMinutes in the spa site's backend/utils/packageSlots.js:
+// packages (category "group") take one 3-hour spa window, even when they include the suite (6 hours, a night).
+const spaBlockMinutes = s => (s.category === "group" ? 180 : s.durationMin);
+const spaServices = async sd => (await sd.collection("services").find({}, { projection: { slug: 1, title: 1, "translations.he.title": 1, category: 1, durationMin: 1, priceAmount: 1, isActive: 1, sortOrder: 1 } }).sort({ sortOrder: 1 }).toArray()).map(s => ({ id: String(s._id), slug: s.slug, title: s.translations?.he?.title || s.title, category: s.category, duration: s.durationMin, price: s.priceAmount, active: s.isActive !== false, block: spaBlockMinutes(s) }));
 
 const spaOut = (b, services) => {
   const svc = services.find(s => s.id === String(b.serviceId)) || {};
@@ -105,7 +108,7 @@ const spaOut = (b, services) => {
     check_out: villa ? (end.date > start.date ? end.date : addDays(start.date, 1)) : start.date,
     start_time: villa ? null : start.time,
     end_time: villa ? null : end.time,
-    guests: null,
+    guests: b.participants || null,
     price: Number(b.totalAmount) || 0,
     source: b.paymentId ? "spa_site" : b.villaSource || "direct",
     status: SPA_STATUS_IN[b.status] || "confirmed",
@@ -232,7 +235,10 @@ exports.handler = async event => {
       if (!name || !phone || !DATE_RE.test(check_in || "") || !DATE_RE.test(check_out || "") || check_out <= check_in || check_in < today() || check_in > addDays(today(), 800)) return json(400, { error: "bad request" });
       const recent = await d.collection("bookings").countDocuments({ source: "website", status: "pending", created_at: { $gt: new Date(Date.now() - 3600000).toISOString() } });
       if (recent > 30) return json(429, { error: "too many requests" });
-      await d.collection("bookings").insertOne({ _id: crypto.randomUUID(), property: "villa", customer_id: null, guest_name: name, phone, check_in, check_out, guests, price: 0, source: "website", status: "pending", notes: null, created_at: new Date().toISOString() });
+      // The villa rules (edited on the admin messages screen) go into the notes, once nothing is left to fill in.
+      const rules = String((await d.collection("settings").findOne({ _id: "wa_templates" }))?.value?.villa_rules || "").trim();
+      const notes = rules && !rules.includes("[להשלים") ? rules : null;
+      await d.collection("bookings").insertOne({ _id: crypto.randomUUID(), property: "villa", customer_id: null, guest_name: name, phone, check_in, check_out, guests, price: 0, source: "website", status: "pending", notes, created_at: new Date().toISOString() });
       return json(201, { ok: true });
     }
 
@@ -326,7 +332,7 @@ exports.handler = async event => {
       const moved = !current || String(current.serviceId) !== svc.id || day !== local(current.startUtc).date || time !== local(current.startUtc).time;
       if (moved) {
         start = fromLocal(day, time);
-        end = new Date(start.getTime() + svc.duration * 60000);
+        end = new Date(start.getTime() + svc.block * 60000);
       }
       const reviving = current && current.status === "canceled" && status !== "canceled";
       if (status !== "canceled" && (moved || reviving) && !body.force && (await spaClash(d, sd, svc, start, end, current?._id))) return json(409, { error: "taken" });

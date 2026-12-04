@@ -185,7 +185,7 @@ function Pending({ data, pending, reload, openBooking, notify }) {
     {pending.map(b => <article className="adm-card adm-pending" key={b.id}>
       <div className="adm-pending-head"><strong>{guestName(b, data.customers)}</strong><span className="adm-chip">{SOURCES[b.source] || b.source}</span></div>
       <p>{b.service_title || PROPERTIES[b.property]} · {b.property === "spa" ? `${fmtFull(b.check_in)}${b.start_time ? ` · ${b.start_time}` : ""}` : `${fmtFull(b.check_in)} עד ${fmtFull(b.check_out)} · ${nights(b)} לילות`}{b.guests ? ` · ${b.guests} אורחים` : ""}</p>
-      {b.notes && <p className="adm-muted">{b.notes}</p>}
+      {b.notes && <p className="adm-muted adm-clamp" title={b.notes}>{b.notes}</p>}
       {busy(b) && <p className="adm-error">שימי לב: התאריכים האלה כבר תפוסים</p>}
       <div className="adm-actions">
         <button className="adm-btn adm-btn-primary" onClick={() => openBooking({ ...b, status: "confirmed" })}>אישור</button>

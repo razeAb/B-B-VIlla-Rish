@@ -15,8 +15,20 @@ export const TEMPLATES = [
   { kind: "payment", label: "תזכורת תשלום", for: ["villa", "spa"], text: "שלום {שם}, תזכורת קטנה לקראת {הגעה}: נשארה יתרה של {יתרה}.\nאפשר לשלם בביט או בהעברה בנקאית. תודה רבה!" },
   { kind: "review", label: "בקשת ביקורת", for: ["villa", "spa"], text: "שלום {שם}, תודה שבחרתם בנו! 🙏\nנשמח מאוד אם תקדישו דקה לכתוב לנו ביקורת: [להשלים: קישור לביקורת בגוגל]\nמקווים לראותכם שוב!" },
 ];
-export const PLACEHOLDERS = ["{שם}", "{הגעה}", "{עזיבה}", "{לילות}", "{שעה}", "{טיפול}", "{מחיר}", "{יתרה}"];
+export const PLACEHOLDERS = ["{שם}", "{הגעה}", "{עזיבה}", "{לילות}", "{שעה}", "{טיפול}", "{מחיר}", "{יתרה}", "{תקנון}"];
 const UNFINISHED = "[להשלים";
+
+// The villa rules. The owner edits them on the messages screen; they are copied into the notes of
+// every new villa booking (and of website requests) and can be sent with the {תקנון} placeholder.
+// Kept with the templates so they are saved and loaded together.
+export const VILLA_RULES = {
+  kind: "villa_rules",
+  label: "תקנון הווילה",
+  text: "הנחיות לאורחי וילה ריש\n\nשלום וברוכים הבאים,\n\nאנו מודים לכם על בחירתכם להתארח בווילה ריש. כדי להבטיח שהייה נעימה ובטוחה לכם ולכל האורחים, אנא עיינו בהנחיות הבאות:\n\n כניסה ועזיבה\n*כניסה* החל מהשעה 15:00.\n*עזיבה* עד השעה 11:00.\n\n כללי התנהגות\n*אירוח אורחים חיצוניים*\n אין להזמין אורחים נוספים למתחם הווילה, כולל לחדרים, לבריכה ולגינה.\n*עישון* \nהעישון (כולל נרגילות) אסור בתוך מבנה הווילה. העישון מותר בגינה החיצונית בלבד.\n*בעלי חיים*\n אין להכניס בעלי חיים למתחם הווילה.\n\n בריכה ובטיחות\n*שעות פעילות* הרחצה בבריכה מותרת עד השעה 21:00 בלבד. בשעה זו מתבצע ניקוי הבריכה.\n*השגחה*\n הרחצה בבריכה וההשגחה על ילדים הינן באחריות האורחים/ההורים בלבד.\n*בטיחות* יש לפעול בהתאם לשילוט הבטיחות סביב הבריכה ולהנחיות שניתנו בעת הקבלה.\n שמירה על השקט\n*חשוב ביותר*\n*שכונה שקטה* הווילה ממוקמת בשכונה שקטה.חל איסור מוחלט על רעש לאחר השעה 21:00, כולל דיבור בקול רם, צעקות והתקהלויות רועשות, גם אם המוזיקה הופסקה אנא כבדו את מנוחת השכנים והימנעו מכל סוג של רעש שעלול להפריע.\n*מוזיקה*  \nהשמעת מוזיקה באמצעות רמקולים אסורה בשטח הבריכה. מוזיקה בעוצמה נעימה שאינה מפריעה לשכנים מותרת עד השעה 21:00 בחוץ ועד השעה 22:00 בתוך הווילה.\n\n \nניקיון ואחריות\n*מטבח* ניקיון הכלים במטבח ופינוי האשפה הינם באחריות האורחים.\n*נזקים* כל נזק שייגרם לציוד ולרכוש בווילה יחויב באמצעות פרטי כרטיס האשראי שנמסרו.\n*צניעות*  חל איסור על יציאה מחוץ למתחם הוילה לכביש ללא חולצה. להקפיד על לבוש הולם \n\n מדיניות ביטולים\n*עד 14 יום לפני ההגעה* החזר כספי מלא.\n*בין 7 ל-14 יום לפני ההגעה* החזר של 50% מהתשלום.\n*פחות מ-7 ימים לפני ההגעה, או אי-הגעה* לא יינתן החזר.\nלביטול יש לפנות אלינו בוואטסאפ או בטלפון 050-629-0202.\nאין באמור כדי לגרוע מזכויות הצרכן לפי חוק הגנת הצרכן.\n\nאנו מאחלים לכם שהייה נעימה ומהנה!\n\nצוות וילה ריש 💐",
+};
+export const villaRules = data => data.templates?.[VILLA_RULES.kind] ?? VILLA_RULES.text;
+// Rules are copied into bookings only once nothing is left to fill in.
+export const villaRulesReady = data => { const r = villaRules(data).trim(); return Boolean(r) && !r.includes(UNFINISHED); };
 
 const templateText = (data, kind) => data.templates?.[kind] ?? TEMPLATES.find(t => t.kind === kind)?.text ?? "";
 export const templatesFor = b => TEMPLATES.filter(t => t.for.includes(b.property));
@@ -32,6 +44,7 @@ export function fillTemplate(text, b, data) {
     "{טיפול}": b.service_title || PROPERTIES[b.property],
     "{מחיר}": money(b.price),
     "{יתרה}": money(Math.max(0, Number(b.price) - paidFor(data.payments, b.id))),
+    "{תקנון}": villaRules(data),
   };
   return Object.entries(values).reduce((s, [k, v]) => s.split(k).join(v), text);
 }
@@ -74,7 +87,7 @@ export function BookingMessages({ booking, data, reload }) {
 
 // Screen for editing the template texts.
 export default function Messages({ data, reload, notify }) {
-  const [texts, setTexts] = useState(() => Object.fromEntries(TEMPLATES.map(t => [t.kind, templateText(data, t.kind)])));
+  const [texts, setTexts] = useState(() => ({ ...Object.fromEntries(TEMPLATES.map(t => [t.kind, templateText(data, t.kind)])), [VILLA_RULES.kind]: villaRules(data) }));
   const [busy, setBusy] = useState(false);
   const save = async e => {
     e.preventDefault();
@@ -94,6 +107,14 @@ export default function Messages({ data, reload, notify }) {
       <textarea className="adm-template" rows="7" value={texts[t.kind]} onChange={e => setTexts({ ...texts, [t.kind]: e.target.value })} aria-label={t.label} />
       {texts[t.kind].includes(UNFINISHED) && <p className="adm-error">יש כאן עוד פרטים להשלים</p>}
     </div>)}
+    <div className="adm-card">
+      <div className="adm-day-head"><h3>{VILLA_RULES.label} <small className="adm-muted">· נכנס להערות של כל הזמנת וילה חדשה</small></h3>
+        <button type="button" className="adm-icon" onClick={() => setTexts({ ...texts, [VILLA_RULES.kind]: VILLA_RULES.text })} aria-label="החזרת הנוסח המקורי של התקנון" title="החזרת הנוסח המקורי"><FiRotateCcw /></button></div>
+      <textarea className="adm-template" rows="9" value={texts[VILLA_RULES.kind]} onChange={e => setTexts({ ...texts, [VILLA_RULES.kind]: e.target.value })} aria-label={VILLA_RULES.label} />
+      {texts[VILLA_RULES.kind].includes(UNFINISHED)
+        ? <p className="adm-error">התקנון ייכנס להערות רק אחרי שתשלימי את כל מה שמסומן [להשלים]</p>
+        : <p className="adm-muted">נכנס אוטומטית להערות של הזמנת וילה חדשה ושל בקשות מהאתר. אפשר לערוך אותו בכל הזמנה. כדי לשלוח אותו ללקוח, הוסיפי {"{תקנון}"} לאחת ההודעות.</p>}
+    </div>
     <div className="adm-actions adm-sticky"><button className="adm-btn adm-btn-primary" disabled={busy}>{busy ? "שומרת…" : "שמירת ההודעות"}</button></div>
   </form>;
 }
