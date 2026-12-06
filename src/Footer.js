@@ -8,7 +8,7 @@ const Footer = () => {
         <h2 className="text-4xl font-bold mb-4">צרו קשר</h2>
         <p className="text-lg mb-2">פנו אלינו לשאלות או הזמנות.</p>
         <p className="text-lg font-semibold mb-6">מספר טלפון: +972506290202</p>
-        <p className="text-lg font-semibold mb-6">מספר טלפון: +972506223153</p>
+        <p className="text-lg font-semibold mb-6">מספר טלפון: +972506290202</p>
 
         <div className="mt-6 flex justify-center items-center gap-8">
           <a
